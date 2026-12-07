@@ -140,7 +140,7 @@ export default (NAME) => [
   {
     key: 'bass', path: 'pt-br/aumentar-grave', tool: 'bass', crumb: 'Tools',
     title: `Aumentar grave de música e MP3 online grátis | ${NAME}`,
-    description: 'Aumente o grave de qualquer música online. Escolha quanto, ouça primeiro e baixe. Um limitador evita distorção. Grátis e sem upload.',
+    description: 'Aumente o grave de qualquer música online e deixe ela estourada no carro ou no fone. Ouça antes de baixar, sem distorção. Grátis e sem upload.',
     h1: '<em>Aumentar o grave</em> de uma música',
     lead: 'Deixe qualquer música com um grave mais profundo e com mais pegada. Escolha quanto, ouça e baixe.',
     badges: ['Até +15 dB', 'Sem distorção', 'Ouça antes de salvar'],
@@ -153,8 +153,22 @@ export default (NAME) => [
     <h2>Mais grave sem estourar</h2>
     <p>O ${NAME} aumenta as frequências baixas, em torno de 110 Hz, e depois equilibra o volume com um limitador, então o grave bate mais forte sem distorcer. Na caixinha do celular, de +6 a +10 dB costuma soar melhor.</p>
     <h3>Para o carro e o paredão</h3>
-    <p>Com fones ou no som do carro dá para ir mais longe: +12 a +15 dB deixa o grave bem pesado. Ative <strong>Volume automático</strong> para a música não ficar baixa depois do reforço.</p>`,
-    faq: [['Quanto devo aumentar o grave?', 'Comece com +8 a +10 dB. Acima de +12 dB fica bem pesado e combina mais com fones ou com o som do carro.']],
+    <p>Com fones ou no som do carro dá para ir mais longe: +12 a +15 dB deixa o grave bem pesado. Ative <strong>Volume automático</strong> para a música não ficar baixa depois do reforço.</p>
+    <h2>Como deixar a música estourada</h2>
+    <ol>
+      <li>Abra a música e suba <strong>Graves</strong> para +12 a +15 dB.</li>
+      <li>Ligue <strong>Volume automático</strong>: a música fica alta e forte, e o limitador segura os picos para não chiar.</li>
+      <li>Aperte <strong>Tocar com efeitos</strong> e ouça um trecho. Se embolar, baixe 2 ou 3 dB.</li>
+      <li>Aperte <strong>Converter</strong> e baixe o MP3.</li>
+    </ol>
+    <h3>No celular, iPhone ou Android</h3>
+    <p>Funciona direto no navegador, sem instalar app: no iPhone pelo Safari, no Android pelo Chrome. A música que você baixar fica em Arquivos (iPhone) ou em Downloads (Android).</p>
+    <h3>Dá para aumentar o grave de um vídeo?</h3>
+    <p>Sim. Abra o vídeo do mesmo jeito e você recebe o áudio com mais grave em MP3. Para só extrair o som, use <a href="/pt-br/video-para-mp3/">vídeo para MP3</a>. Se a música ainda estiver baixa, use <a href="/pt-br/aumentar-volume/">aumentar volume</a>.</p>
+    <p>Tudo acontece no seu aparelho: a música não é enviada para nenhum servidor.</p>`,
+    faq: [['Quanto devo aumentar o grave?', 'Comece com +8 a +10 dB. Acima de +12 dB fica bem pesado e combina mais com fones ou com o som do carro.'],
+      ['Como deixar a música estourada sem distorcer?', 'Use Graves entre +12 e +15 dB com Volume automático ligado. O limitador segura os picos, então fica alto sem chiar.'],
+      ['Funciona no iPhone?', 'Sim, pelo Safari, sem instalar nada. O arquivo baixado fica no app Arquivos.']],
   },
   {
     key: 'nightcore', path: 'pt-br/nightcore', tool: 'converter', crumb: 'Tools', fx: { speed: 1.2, pitch: 3 }, suffix: ' (nightcore)',
