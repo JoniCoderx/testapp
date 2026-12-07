@@ -2128,24 +2128,38 @@ const PAGES = [
     <div class="callout"><p>Ready to cut? The audio cutter opens right in Safari.</p><a class="btn sm" href="/audio-cutter/">Open Audio Cutter</a></div>
     <h2>Step by step</h2>
     <ol class="guide-steps">
-      <li>Open the <a href="/audio-cutter/">Audio Cutter</a> in Safari and tap <strong>Choose a file</strong>. Pick the song from <strong>Files</strong>, or a video from <strong>Photo Library</strong>.</li>
-      <li>Drag the two handles on the waveform to the part you want. Press <strong>Play</strong> to check where it starts and ends.</li>
-      <li>Want to cut a part <em>out</em> instead, like a long intro? Switch to <strong>Remove</strong>, and the selection is taken out of the song.</li>
-      <li>Leave <strong>Fade in</strong> and <strong>Fade out</strong> on so it doesn't start or stop abruptly.</li>
-      <li>Choose <strong>MP3</strong> (plays everywhere) or <strong>M4A</strong>, press the button, then <strong>Download</strong>. The file is saved in <strong>Files → Downloads</strong>.</li>
+      <li>Open the <a href="/audio-cutter/">Audio Cutter</a> in Safari and tap <strong>Choose a file or drop it here</strong>. Pick the song from <strong>Files</strong>, or a video from <strong>Photo Library</strong>.</li>
+      <li>The whole song is selected. Drag the two handles on the waveform to the part you want, and tap <strong>Play original</strong> to check where it starts and ends.</li>
+      <li>Want to cut a part <em>out</em> instead, like a long intro? Tap <strong>Remove selection</strong>, and the selected part is taken out of the song. <strong>Keep selection</strong> does the opposite.</li>
+      <li>For a smooth start and end, open <strong>Effects &amp; filters</strong> and set a short <strong>Fade in</strong> and <strong>Fade out</strong>, 1 to 2 seconds is plenty.</li>
+      <li>Choose <strong>MP3</strong> (plays everywhere) or <strong>M4A</strong>, tap <strong>Cut and save</strong>, then <strong>Download</strong>. The file is saved in <strong>Files → Downloads</strong>.</li>
     </ol>
     <h2>Exact times</h2>
-    <p>For a precise cut, type the times in the <strong>Start</strong> and <strong>End</strong> boxes, for example <code>1:05.5</code>. That's easier than dragging with a finger on a small screen.</p>
+    <p>For a precise cut, type the times in the <strong>Start</strong> and <strong>End</strong> boxes, for example <code>1:05.5</code>. That's easier than dragging with a finger on a small screen. You can also zoom the page with two fingers to drag the handles more precisely.</p>
+    <h2>Where your songs are on iPhone</h2>
+    <ul>
+      <li><strong>Downloaded songs and files</strong> from Safari, Mail or WhatsApp are in the <strong>Files</strong> app, usually in <strong>Downloads</strong> or <strong>On My iPhone</strong>.</li>
+      <li><strong>Voice Memos:</strong> open the memo, tap the three dots → <strong>Save to Files</strong>, then pick it here. See <a href="/guides/voice-memo-to-mp3/">voice memo to MP3</a>.</li>
+      <li><strong>Sound from a video:</strong> pick the video from Photo Library. You get just the audio, cut to the part you choose.</li>
+    </ul>
+    <h2>If something doesn't work</h2>
+    <ul>
+      <li><strong>The song is grayed out in the picker:</strong> songs in the Music app and Apple Music are copy-protected and can't be opened by any editor. Use song files you own.</li>
+      <li><strong>A file in iCloud Drive won't open:</strong> tap it once in Files so it downloads to the iPhone, then try again.</li>
+      <li><strong>Can't find the download:</strong> open Files → Browse → Downloads. In Safari you can also tap the download arrow in the address bar.</li>
+    </ul>
     <h2>What to do with the file</h2>
     <ol class="guide-steps">
       <li><strong>Ringtone:</strong> use the <a href="/ringtone-maker/">Ringtone Maker</a> instead, then follow <a href="/guides/iphone-ringtone/">set any song as your iPhone ringtone</a>.</li>
       <li><strong>Send it:</strong> in Files, long-press the file → Share → WhatsApp, Messages or AirDrop.</li>
-      <li><strong>Edit it more:</strong> open it again in another tool, for example the <a href="/volume-booster/">volume booster</a>.</li>
+      <li><strong>Edit it more:</strong> open it again in another tool, for example the <a href="/volume-booster/">volume booster</a> or <a href="/slowed-reverb/">slowed + reverb</a>.</li>
     </ol>`,
     faq: [
-      ['Can I cut a song on iPhone without an app?', 'Yes. Open the MeloCut Audio Cutter in Safari, pick the song, drag to the part you want and download it.'],
+      ['Can I cut a song on iPhone without an app?', 'Yes. Open the MeloCut Audio Cutter in Safari, pick the song, drag to the part you want, tap Cut and save and download it.'],
+      ['Is it really free?', 'Yes. No sign-up, no watermark and no limit on how many songs you cut.'],
       ['Does cutting lower the quality?', 'Choose 320 kbps MP3 or M4A and it stays very close to the original.'],
       ['Can I cut an Apple Music song?', 'No. Apple Music songs are copy-protected and cannot be opened by any editor. Use song files you own.'],
+      ['Is my song uploaded anywhere?', 'No. The song is cut inside Safari on your iPhone and never leaves it.'],
     ],
   },
   {
@@ -2626,7 +2640,7 @@ const ANSWERS = {
   'guides/clean-up-voice-memo': 'Save the memo to Files, open it in the AI Noise Remover (noise removal, auto loudness and silence removal are already on), trim the start and end, then download it as a 128 kbps MP3.',
   'guides/ringtone-from-video': 'Open the video in the Ringtone Maker, select the moment you want (under 30 seconds for iPhone), turn on Auto loudness if it is quiet, and download it as M4R for iPhone or MP3 for Android.',
   'guides/extract-audio-from-video': 'Open the video in Video to MP3 (from your Photo Library, Gallery or computer), choose MP3 at 320 kbps for music or 128 kbps for speech, then Convert and Download.',
-  'guides/cut-song-iphone': 'Open the Audio Cutter in Safari, pick the song from Files, drag the handles to the part you want, leave the fades on and download it as MP3 or M4A. No app needed.',
+  'guides/cut-song-iphone': 'Open the Audio Cutter in Safari, pick the song from Files, drag the handles to the part you want, tap Cut and save and download it as MP3 or M4A. No app needed.',
   'guides/whatsapp-voice-to-mp3': 'Save the voice note out of WhatsApp (iPhone: long-press → Forward → Share → Save to Files; Android: long-press → Share), then open it in WhatsApp Audio to MP3 and download the MP3.',
   'guides/voice-memo-to-mp3': 'In Voice Memos tap the recording → <strong>⋯ → Save to Files</strong>, then open it in M4A to MP3, choose 128 kbps and download.',
   'guides/remove-background-noise': 'Open the recording in the AI Noise Remover, keep AI noise removal and Auto loudness on, preview it and download a 128 kbps MP3. It works best on voices, not music.',
