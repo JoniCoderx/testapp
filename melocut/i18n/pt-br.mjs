@@ -75,7 +75,7 @@ export default (NAME) => ({
     <p>A maioria dos sites de conversão faz você enviar o arquivo, esperar e baixar de novo. O ${NAME} usa o FFmpeg, o motor de áudio de muitos programas de computador, direto no seu navegador. Suas músicas, áudios e vídeos ficam no seu aparelho o tempo todo. Não há pop-ups nem botões de download falsos. O site é grátis porque mostra alguns anúncios, sempre identificados.</p>
   </div>`,
       faq: [
-        ['O MeloCut é grátis?', 'Sim. Todas as ferramentas são grátis e mantidas por alguns anúncios identificados. Não precisa de cadastro e não há marca d\'água.'],
+        ['O MeloCut é grátis?', 'Sim. Todas as ferramentas são grátis e mantidas por alguns anúncios identificados. Não precisa de cadastro e o seu áudio não ganha marca d\'água.'],
         ['Meus arquivos são enviados para algum lugar?', 'Não. Todo o processamento acontece no seu navegador, no seu próprio aparelho.'],
         ['Funciona no iPhone e no Android?', 'Sim. Funciona no Safari, Chrome, Firefox e Edge, em celulares, tablets e computadores.'],
         ['Quais tipos de arquivo posso abrir?', 'MP3, MP4, MOV, M4A, WAV, OGG, OPUS, FLAC, WebM, AAC, AMR, 3GP e a maioria dos formatos de áudio e vídeo.'],

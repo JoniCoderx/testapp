@@ -1,6 +1,6 @@
 # MeloCut
 
-> MeloCut is a set of free audio tools that run entirely in the browser, on phones and computers. Files are processed on the user's device with FFmpeg (WebAssembly) and are never uploaded. No sign-up, no watermark. It makes iPhone (M4R) and Android ringtones, cuts and joins audio, converts video to MP3, converts between audio formats and adds effects such as slowed + reverb, nightcore, 8D audio, bass boost and AI noise removal.
+> MeloCut is a set of free audio tools that run entirely in the browser, on phones and computers. Files are processed on the user's device with FFmpeg (WebAssembly) and are never uploaded. No sign-up. Audio files get no watermark; videos made with Song to Video carry a small melocut.com mark. It makes iPhone (M4R) and Android ringtones, cuts and joins audio, converts video to MP3, converts between audio formats and adds effects such as slowed + reverb, nightcore, 8D audio, bass boost and AI noise removal.
 
 ## Tools
 - [Video to MP3](https://melocut.com/video-to-mp3/): Get the sound out of an MP4, MOV or WebM video.

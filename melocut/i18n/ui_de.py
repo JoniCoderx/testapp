@@ -190,6 +190,7 @@ DE = {
  'Microphone blocked. Allow it in your browser settings and try again.': 'Mikrofon blockiert. Erlaube es in den Browser-Einstellungen und versuch es noch mal.',
  'Choose image': 'Bild wählen',
  'Save tags': 'Tags speichern',
+ 'Space: play or stop. While playing, I sets the start and O the end.': 'Leertaste: abspielen oder stoppen. Beim Abspielen setzt I den Anfang und O das Ende.',
  'This file already has a cover.': 'Diese Datei hat schon ein Cover.',
  'Artist': 'Interpret',
  'Album': 'Album',

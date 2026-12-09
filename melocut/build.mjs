@@ -295,7 +295,7 @@ const PAGES = [
     <p>Most converter sites make you upload your file, wait, and download it again. ${NAME} runs FFmpeg, the audio engine used by a lot of desktop software, directly in your browser. Your songs, voice notes and videos stay on your device the whole time. There are no pop-ups and no fake download buttons. The site is free because it shows a few ads, and they're always labelled.</p>
   </div>`,
     faq: [
-      ['Is MeloCut free?', 'Yes. Every tool is free, paid for by a few labelled ads. There is no sign-up and no watermark.'],
+      ['Is MeloCut free?', 'Yes. Every tool is free, paid for by a few labelled ads. There is no sign-up, and no watermark is added to your audio.'],
       ['Are my files uploaded anywhere?', 'No. All processing happens in your browser on your own device.'],
       ['Does it work on iPhone and Android?', 'Yes. It works in Safari, Chrome, Firefox and Edge on phones, tablets and computers.'],
       ['Which file types can I open?', 'MP3, MP4, MOV, M4A, WAV, OGG, OPUS, FLAC, WebM, AAC, WMA, AIFF, AVI, MKV, AMR, 3GP and most other audio and video formats.'],
@@ -2933,7 +2933,7 @@ ${ALL.map((p) => `  <url><loc>${urlOf(p)}</loc><lastmod>${datesOf(p).modified}</
 // llms.txt: a plain map of the site for AI assistants (llmstxt.org).
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), `# ${NAME}
 
-> ${NAME} is a set of free audio tools that run entirely in the browser, on phones and computers. Files are processed on the user's device with FFmpeg (WebAssembly) and are never uploaded. No sign-up, no watermark. It makes iPhone (M4R) and Android ringtones, cuts and joins audio, converts video to MP3, converts between audio formats and adds effects such as slowed + reverb, nightcore, 8D audio, bass boost and AI noise removal.
+> ${NAME} is a set of free audio tools that run entirely in the browser, on phones and computers. Files are processed on the user's device with FFmpeg (WebAssembly) and are never uploaded. No sign-up. Audio files get no watermark; videos made with Song to Video carry a small melocut.com mark. It makes iPhone (M4R) and Android ringtones, cuts and joins audio, converts video to MP3, converts between audio formats and adds effects such as slowed + reverb, nightcore, 8D audio, bass boost and AI noise removal.
 
 ## Tools
 ${TOOLS.map((t) => `- [${t.title}](${SITE_URL}/${t.slug}/): ${t.blurb}`).join('\n')}

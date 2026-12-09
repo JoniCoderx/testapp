@@ -204,6 +204,7 @@ window.MELOCUT_I18N = {
 "Microphone blocked. Allow it in your browser settings and try again.": "Microfone bloqueado. Permita nas configurações do navegador e tente de novo.",
 "Choose image": "Escolher imagem",
 "Save tags": "Salvar tags",
+"Space: play or stop. While playing, I sets the start and O the end.": "Espaço: tocar ou parar. Enquanto toca, I marca o início e O o fim.",
 "This file already has a cover.": "Este arquivo já tem uma capa.",
 "Artist": "Artista",
 "Album": "Álbum",
