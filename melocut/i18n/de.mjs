@@ -73,7 +73,7 @@ const base = (NAME) => ({
     <p>Bei den meisten Konverter-Seiten musst du deine Datei hochladen, warten und sie wieder herunterladen. ${NAME} nutzt FFmpeg, die Audio-Engine vieler Desktop-Programme, direkt in deinem Browser. Deine Songs, Sprachnachrichten und Videos bleiben die ganze Zeit auf deinem Gerät. Es gibt keine Pop-ups und keine falschen Download-Buttons. Die Seite ist kostenlos, weil sie ein paar Anzeigen zeigt, die immer als solche gekennzeichnet sind.</p>
   </div>`,
       faq: [
-        ['Ist MeloCut kostenlos?', 'Ja. Alle Tools sind kostenlos und werden durch ein paar gekennzeichnete Anzeigen finanziert. Du musst dich nicht anmelden und es gibt kein Wasserzeichen.'],
+        ['Ist MeloCut kostenlos?', 'Ja. Alle Tools sind kostenlos und werden durch ein paar gekennzeichnete Anzeigen finanziert. Du musst dich nicht anmelden, und dein Audio bekommt kein Wasserzeichen.'],
         ['Werden meine Dateien irgendwo hochgeladen?', 'Nein. Die gesamte Verarbeitung passiert in deinem Browser, auf deinem eigenen Gerät.'],
         ['Funktioniert es auf iPhone und Android?', 'Ja. Es funktioniert in Safari, Chrome, Firefox und Edge, auf Handys, Tablets und Computern.'],
         ['Welche Dateitypen kann ich öffnen?', 'MP3, MP4, MOV, M4A, WAV, OGG, OPUS, FLAC, WebM, AAC, AMR, 3GP und die meisten anderen Audio- und Videoformate.'],

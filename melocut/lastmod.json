@@ -1,8 +1,8 @@
 {
  "en:": {
-  "hash": "f56feed923d2",
+  "hash": "5b6cad4a1778",
   "published": "2026-10-25",
-  "modified": "2026-11-09"
+  "modified": "2026-12-09"
  },
  "en:video-to-mp3": {
   "hash": "cf11fea0f7c0",
@@ -315,9 +315,9 @@
   "modified": "2026-11-09"
  },
  "es:es": {
-  "hash": "8512beabaef5",
+  "hash": "e486e08923d9",
   "published": "2026-10-26",
-  "modified": "2026-11-05"
+  "modified": "2026-12-09"
  },
  "es:es/cortar-audio": {
   "hash": "232fed09e025",
@@ -340,9 +340,9 @@
   "modified": "2026-11-02"
  },
  "pt-br:pt-br": {
-  "hash": "0454b86e60ab",
+  "hash": "8ccd91936391",
   "published": "2026-10-26",
-  "modified": "2026-11-05"
+  "modified": "2026-12-09"
  },
  "pt-br:pt-br/cortar-audio": {
   "hash": "e76723e55651",
@@ -640,9 +640,9 @@
   "modified": "2026-11-02"
  },
  "de:de": {
-  "hash": "f4176e320ee7",
+  "hash": "4bbccc0b376e",
   "published": "2026-11-02",
-  "modified": "2026-11-05"
+  "modified": "2026-12-09"
  },
  "de:de/audio-schneiden": {
   "hash": "65d9cbf07554",
@@ -675,9 +675,9 @@
   "modified": "2026-11-02"
  },
  "fr:fr": {
-  "hash": "6e9678b1baa3",
+  "hash": "9e9445bb89d7",
   "published": "2026-11-02",
-  "modified": "2026-11-05"
+  "modified": "2026-12-09"
  },
  "fr:fr/couper-audio": {
   "hash": "630f63bef4ee",

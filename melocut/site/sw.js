@@ -1,6 +1,8 @@
 // MeloCut offline support: pages are network-first (fresh when online, cached when offline);
 // our static files are stale-while-revalidate; the versioned audio engine is cache-first.
-const CACHE = 'melocut-v10';
+const CACHE = 'melocut-v11';
+// The audio engine (~30 MB, versioned URLs) lives in its own cache, so site updates never force a re-download.
+const ENGINE = 'melocut-engine-v1';
 const CORE = ['/', '/assets/style.css', '/assets/app.js', '/assets/site.js', '/assets/config.js', '/assets/logo.svg', '/assets/fonts/inter-latin.woff2',
   '/vendor/ffmpeg/index.js', '/vendor/ffmpeg/classes.js', '/vendor/ffmpeg/worker.js', '/vendor/ffmpeg/const.js',
   '/vendor/ffmpeg/errors.js', '/vendor/ffmpeg/utils.js', '/vendor/ffmpeg/types.js'];
@@ -10,7 +12,10 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+  // Move an already downloaded engine out of older caches before deleting them.
+  const keep = async (old) => { const c = await caches.open(old), eng = await caches.open(ENGINE);
+    for (const r of await c.keys()) if (/cdn\.jsdelivr\.net\/.*(@ffmpeg\/core|rnnoise-models)/.test(r.url)) { const res = await c.match(r); if (res) await eng.put(r, res); } };
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== ENGINE).map((k) => keep(k).catch(() => {}).then(() => caches.delete(k)))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
@@ -29,8 +34,9 @@ self.addEventListener('fetch', (e) => {
   }
   // The engine files are versioned (never change): cache-first. Our own files: serve the
   // cached copy instantly and refresh it in the background so updates still arrive.
+  const store = engine ? ENGINE : CACHE;
   const update = () => fetch(req).then((res) => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    if (res.ok) { const copy = res.clone(); caches.open(store).then((c) => c.put(req, copy)); }
     return res;
   });
   e.respondWith(caches.match(req).then((hit) => {

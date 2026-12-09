@@ -845,7 +845,7 @@ function mountTool(root) {
       <div class="lane"><div class="lane-head"><b>${T('With effects')}</b><small data-afterlabel></small></div><canvas data-after></canvas></div>
       <div class="lane eq-lane" data-eqlane><div class="lane-head"><b>${T('Equalizer')}</b><small data-eqlabel>${T('Press Play or Preview to see it move')}</small></div><canvas data-eq></canvas></div>
       <div class="controls">
-        <button class="btn ghost sm" type="button" data-play aria-label="${T('Play the original selection')}">${label('play', T('Play original'))}</button>
+        <button class="btn ghost sm" type="button" data-play aria-label="${T('Play the original selection')}" title="${T('Space: play or stop. While playing, I sets the start and O the end.')}">${label('play', T('Play original'))}</button>
         <button class="btn ghost sm fx-play" type="button" data-fxplay>${label('phones', T('Play with effects'))}</button>
         <label class="time">${T('Start')} <input data-start inputmode="decimal" aria-label="${T('Start time')}"></label>
         <label class="time">${T('End')} <input data-end inputmode="decimal" aria-label="${T('End time')}"></label>
@@ -918,9 +918,15 @@ function mountTool(root) {
     if (!st.busy) pick([...e.dataTransfer.files]);
   });
   // Space toggles playback (when not typing in a field).
+  // Keyboard: Space plays/stops; while the original plays, I and O set the start and end at the playhead.
   document.addEventListener('keydown', (e) => {
-    if (e.code !== 'Space' || !st.buffer || /^(INPUT|SELECT|TEXTAREA|BUTTON|SUMMARY|A)$/.test(document.activeElement?.tagName)) return;
-    e.preventDefault(); els.play.click();
+    if (!st.buffer || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA|BUTTON|SUMMARY|A)$/.test(document.activeElement?.tagName)) return;
+    if (e.code === 'Space') { e.preventDefault(); els.play.click(); return; }
+    const k = e.key.toLowerCase();
+    if ((k === 'i' || k === 'o') && st.source && st.pos != null && !st.busy) {
+      e.preventDefault(); const at = st.pos, [a, b] = st.sel; stopPlay();
+      if (k === 'i') setSel(at, b); else setSel(a, at);
+    }
   });
 
   function error(msg) { els.err.textContent = msg || ''; els.err.className = msg ? 'note err' : 'note'; }
@@ -1252,6 +1258,7 @@ function mountTool(root) {
   // ----- playback (original audio, instant) -----
   function stopPlay() {
     if (st.source) { try { st.source.stop(); } catch {} st.source = null; }
+    st.pos = null;
     cancelAnimationFrame(st.raf);
     els.play.innerHTML = label('play', T('Play original'));
     els.fxPreview.innerHTML = label('phones', T('Preview with effects'));
@@ -1279,7 +1286,7 @@ function mountTool(root) {
     if (!st.buffer) return;
     await st.ctx.resume();
     const [a, b] = st.sel;
-    playBuffer(st.buffer, a, b - a, (t) => draw(Math.min(a + t, b)), T('Original sound'));
+    st.pos = a; playBuffer(st.buffer, a, b - a, (t) => { st.pos = Math.min(a + t, b); draw(st.pos); }, T('Original sound'));
     els.play.innerHTML = label('stop', T('Stop'));
   });
 
