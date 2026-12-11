@@ -244,9 +244,13 @@ function toolIn(t, lang) {
 }
 // Home page tool list: the four most used tools first, then everything else.
 const POPULAR = ['video-to-mp3', 'ringtone-maker', 'audio-cutter', 'audio-converter'];
+// The short name of a tool page, for the "continue" row: its card title when it is one of the tools.
+const shortName = (p) => { const t = TOOLS.find((x) => toolIn(x, p.lang).href === `/${p.path}/`); return t ? toolIn(t, p.lang).title : plainH1(p).split(/[:–]/)[0].trim(); };
 const toolGrid = (lang) => {
   const ui = LANGS[lang].ui, card = (t) => toolCardIn(t, lang);
-  return `<div class="section first"><h2>${ui.popular}</h2><div class="cards">${TOOLS.filter((t) => POPULAR.includes(t.slug)).map(card).join('')}</div></div>
+  const RECENT = { en: 'Continue where you left off', es: 'Continúa donde lo dejaste', 'pt-br': 'Continue de onde parou', de: 'Mach weiter, wo du warst', fr: 'Reprends où tu en étais' };
+  return `<div class="recent" data-recent hidden><b>${RECENT[lang] || RECENT.en}</b><span></span></div><script>try{var P=${JSON.stringify(lang === 'en' ? '' : '/' + lang + '/')},r=JSON.parse(localStorage.getItem('recent-tools')||'[]').filter(function(x){return x&&x.h&&x.h.indexOf('/')===0&&x.h.indexOf('//')<0&&(P?x.h.indexOf(P)===0:!/^\\/(es|pt-br|de|fr)\\//.test(x.h))}).slice(0,4),b=document.currentScript.previousElementSibling;if(r.length){b.querySelector('span').innerHTML=r.map(function(x){var a=document.createElement('a');a.className='chip';a.href=x.h;a.textContent=x.n;return a.outerHTML}).join('');b.hidden=false}}catch(e){}</script>
+  <div class="section first"><h2>${ui.popular}</h2><div class="cards">${TOOLS.filter((t) => POPULAR.includes(t.slug)).map(card).join('')}</div></div>
   <div class="section" id="tools"><h2>${ui.allTools}</h2><div class="cards">${TOOLS.filter((t) => !POPULAR.includes(t.slug)).map(card).join('')}${navCards(lang)}</div></div>${lang === 'en' ? '' : localConversions(lang).length ? `\n  <div class="section" id="conversions"><h2>${ui.popularConv}</h2>${localConvChips(lang)}</div>` : ''}`;
 };
 // Two link cards that close the "All tools" grid: every conversion, and the guides.
@@ -2672,6 +2676,21 @@ const EXTRA_FAQ = {
 PAGES.splice(PAGES.findIndex((p) => p.path === 'flac-to-wav') + 1, 0, ...enConv2(NAME));
 Object.assign(EXTRA_FAQ, enConv2Faq);
 
+// Other names people search for, said once in plain words on the page that serves them
+// (the keyword map and its check live in seo/keywords.json and seo/check-keywords.mjs).
+const ALSO_KNOWN = {
+  'audio-cutter': 'People also call this an MP3 cutter, song cutter, music cutter or audio cropper. Whatever you call it, you can cut audio, trim an MP3 or remove part of a song right in your browser, without installing anything.',
+  'audio-joiner': 'Use it to combine audio files, merge MP3s or join voice notes into one track.',
+  'audio-converter': `It is a free audio converter that works without uploading: your files are converted on your own device, so they never leave it.`,
+  'video-to-mp3': 'In other words: extract audio from a video, or convert video to audio, and keep it as an MP3, M4A or WAV.',
+  'slowed-reverb': 'Slowed and reverb, slowed + reverb, slowed reverb: it all means the same dreamy, slower sound, and this tool makes it from any song.',
+  'noise-remover': 'Use it to clean up voice recordings, voice notes and videos with background hum, fans or traffic.',
+  'audio-to-video': 'The video shows a moving waveform under your title, so it also works as a simple music visualizer for TikTok, Reels and YouTube Shorts.',
+  'mp3-tag-editor': 'Tags are also called MP3 metadata or ID3 tags. This editor changes that metadata without touching the sound of an untouched MP3.',
+  'guides/custom-alarm-sound': 'This works for any alarm sound you like: a song, a voice recording or a short clip.',
+};
+for (const p of PAGES) if (ALSO_KNOWN[p.path] && p.content) p.content += `\n    <p class="aka">${ALSO_KNOWN[p.path]}</p>`;
+
 for (const p of PAGES) {
   if (ANSWERS[p.path] && p.content) p.content = `\n    <div class="callout answer"><p><strong>Short answer:</strong> ${ANSWERS[p.path]}</p></div>${p.content}`;
   if (EXTRA_FAQ[p.path]) p.faq = [...(p.faq || []), ...EXTRA_FAQ[p.path]];
@@ -2873,7 +2892,7 @@ ${p.tool ? `<link rel="modulepreload" href="${asset('assets/app.js')}">\n<script
     ${p.badges ? `<div class="badges">${p.badges.map((b) => `<span class="badge">${b}</span>`).join('')}</div>` : ''}
   </div>
   ${p.home ? `${toolGrid(lang)}\n  <div class="ad" data-slot="top"></div>` : ''}
-  ${p.tool ? `<div class="tool" data-tool="${p.tool}"${p.format ? ` data-format="${p.format}"` : ''}${p.fx ? ` data-fx='${JSON.stringify(p.fx)}'` : ''}${p.note ? ` data-note="${esc(p.note)}"` : ''}${p.suffix ? ` data-suffix="${esc(p.suffix)}"` : ''}${p.quality ? ` data-quality="${p.quality}"` : ''}${p.recPrimary ? ' data-rec="primary"' : ''}${nextOf(p) ? ` data-next="${esc(nextOf(p))}"` : ''}><noscript>${ui.noscript}</noscript></div>
+  ${p.tool ? `<div class="tool" data-tool="${p.tool}" data-name="${esc(shortName(p))}"${p.format ? ` data-format="${p.format}"` : ''}${p.fx ? ` data-fx='${JSON.stringify(p.fx)}'` : ''}${p.note ? ` data-note="${esc(p.note)}"` : ''}${p.suffix ? ` data-suffix="${esc(p.suffix)}"` : ''}${p.quality ? ` data-quality="${p.quality}"` : ''}${p.recPrimary ? ' data-rec="primary"' : ''}${nextOf(p) ? ` data-next="${esc(nextOf(p))}"` : ''}><noscript>${ui.noscript}</noscript></div>
   <div class="ad" data-slot="top"></div>` : ''}
   ${body || ''}
   ${p.steps ? `<div class="section"><h2>${ui.howItWorks}</h2><div class="steps">${p.steps.map(([n, t]) => `<div class="card"><b>${n}</b><p>${t}</p></div>`).join('')}</div></div>` : ''}

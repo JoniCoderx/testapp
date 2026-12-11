@@ -16,6 +16,16 @@
   // The language bar itself is added by a tiny inline script at the top of <body> (before the first paint, so nothing jumps).
   document.querySelector('.lang-bar button')?.addEventListener('click', (e) => { e.target.closest('.lang-bar').remove(); try { localStorage.setItem('lang-offer-closed', '1'); } catch {} });
 
+  // Remember the last tools used (this browser only), for the "Continue where you left off" row on the home page.
+  try {
+    const tool = document.querySelector('.tool[data-name]');
+    if (tool) {
+      const item = { h: location.pathname, n: tool.dataset.name.slice(0, 40) };
+      const list = JSON.parse(localStorage.getItem('recent-tools') || '[]').filter((x) => x && x.h !== item.h);
+      localStorage.setItem('recent-tools', JSON.stringify([item, ...list].slice(0, 4)));
+    }
+  } catch {}
+
   // Mobile menu
   // Only one of the menu and the language picker is open at a time; Escape or a tap outside closes them.
   const top = document.querySelector('.top'), menuBtn = document.querySelector('.menu-btn'), lang = document.querySelector('details.lang');

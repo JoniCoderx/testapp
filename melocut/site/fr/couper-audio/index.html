@@ -493,9 +493,14 @@ footer .en-tag { margin-left: 5px; font-size: 9.5px; padding: 0 4px; }
 .cards:not(.rail) > .card > b { align-self: start; }
 }
 .card b { text-wrap: balance; }
+.recent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 6px 0 -6px; font-size: 14.5px; }
+.recent b { color: var(--muted); font-weight: 600; margin-right: 2px; }
+.recent span { display: contents; }
+.recent .chip { text-decoration: none; }
+.aka { color: var(--muted); }
 </style>
 <script src="/assets/config.js?v=303fd877" defer></script>
-<script src="/assets/site.js?v=67f84ff7" defer></script>
+<script src="/assets/site.js?v=a15970c5" defer></script>
 <script src="/assets/i18n/fr.js?v=3f4c22c6" defer></script>
 <link rel="modulepreload" href="/assets/app.js?v=24aa51a3">
 <script type="module" src="/assets/app.js?v=24aa51a3"></script>
@@ -522,7 +527,7 @@ footer .en-tag { margin-left: 5px; font-size: 9.5px; padding: 0 4px; }
     <div class="badges"><span class="badge">Garder ou supprimer un passage</span><span class="badge">Fondu d'entrée et de sortie</span><span class="badge">MP3, M4A, WAV, OGG, FLAC</span></div>
   </div>
   
-  <div class="tool" data-tool="cutter" data-next="[{&quot;href&quot;:&quot;/fr/creer-sonnerie/&quot;,&quot;label&quot;:&quot;En faire une sonnerie&quot;},{&quot;href&quot;:&quot;/fr/mp3-en-mp4/&quot;,&quot;label&quot;:&quot;En faire une vidéo&quot;}]"><noscript>Active JavaScript pour utiliser cet outil.</noscript></div>
+  <div class="tool" data-tool="cutter" data-name="Couper un audio" data-next="[{&quot;href&quot;:&quot;/fr/creer-sonnerie/&quot;,&quot;label&quot;:&quot;En faire une sonnerie&quot;},{&quot;href&quot;:&quot;/fr/mp3-en-mp4/&quot;,&quot;label&quot;:&quot;En faire une vidéo&quot;}]"><noscript>Active JavaScript pour utiliser cet outil.</noscript></div>
   <div class="ad" data-slot="top"></div>
   
   <div class="section"><h2>Comment ça marche</h2><div class="steps"><div class="card"><b>Ouvre ton audio</b><p>Choisis un MP3, un WAV, un M4A ou n'importe quel fichier audio ou vidéo.</p></div><div class="card"><b>Sélectionne le passage</b><p>Fais glisser les poignées sur la forme d'onde, ou tape les heures exactes de début et de fin.</p></div><div class="card"><b>Garde-le ou supprime-le</b><p>Choisis Garder la sélection ou Supprimer la sélection, puis Couper et enregistrer, et Télécharger.</p></div></div></div>

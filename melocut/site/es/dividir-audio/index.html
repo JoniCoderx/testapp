@@ -493,9 +493,14 @@ footer .en-tag { margin-left: 5px; font-size: 9.5px; padding: 0 4px; }
 .cards:not(.rail) > .card > b { align-self: start; }
 }
 .card b { text-wrap: balance; }
+.recent { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 6px 0 -6px; font-size: 14.5px; }
+.recent b { color: var(--muted); font-weight: 600; margin-right: 2px; }
+.recent span { display: contents; }
+.recent .chip { text-decoration: none; }
+.aka { color: var(--muted); }
 </style>
 <script src="/assets/config.js?v=303fd877" defer></script>
-<script src="/assets/site.js?v=67f84ff7" defer></script>
+<script src="/assets/site.js?v=a15970c5" defer></script>
 <script src="/assets/i18n/es.js?v=42643f15" defer></script>
 <link rel="modulepreload" href="/assets/app.js?v=24aa51a3">
 <script type="module" src="/assets/app.js?v=24aa51a3"></script>
@@ -522,7 +527,7 @@ footer .en-tag { margin-left: 5px; font-size: 9.5px; padding: 0 4px; }
     <div class="badges"><span class="badge">De 2 a 10 partes</span><span class="badge">O cada N minutos</span><span class="badge">Un solo ZIP</span></div>
   </div>
   
-  <div class="tool" data-tool="splitter"><noscript>Activa JavaScript para usar esta herramienta.</noscript></div>
+  <div class="tool" data-tool="splitter" data-name="Dividir audio"><noscript>Activa JavaScript para usar esta herramienta.</noscript></div>
   <div class="ad" data-slot="top"></div>
   
   <div class="section"><h2>Cómo funciona</h2><div class="steps"><div class="card"><b>Abre tu archivo</b><p>Un MP3 largo, una grabación, un pódcast o un video.</p></div><div class="card"><b>Elige cómo dividir</b><p>Elige un número de partes iguales, o una parte cada 1 a 30 minutos.</p></div><div class="card"><b>Divide y descarga</b><p>Pulsa Dividir y luego Descargar todo (ZIP).</p></div></div></div>

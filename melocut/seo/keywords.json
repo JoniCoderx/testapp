@@ -1,0 +1,294 @@
+{
+ "_doc": "One authoritative page per search intent. primary: the main query (must be in the title or h1, and owned by one page only). also: synonyms that must appear in the page text. Run: node seo/check-keywords.mjs",
+ "en": {
+  "audio-cutter": {
+   "primary": "audio cutter",
+   "also": [
+    "mp3 cutter",
+    "cut audio",
+    "trim mp3",
+    "song cutter",
+    "music cutter",
+    "audio cropper",
+    "remove part",
+    "without installing"
+   ]
+  },
+  "audio-joiner": {
+   "primary": "audio joiner",
+   "also": [
+    "merge mp3",
+    "combine audio",
+    "mp3 joiner"
+   ]
+  },
+  "audio-splitter": {
+   "primary": "audio splitter",
+   "also": [
+    "split mp3"
+   ]
+  },
+  "audio-converter": {
+   "primary": "audio converter",
+   "also": [
+    "without uploading",
+    "free"
+   ]
+  },
+  "video-to-mp3": {
+   "primary": "video to mp3",
+   "also": [
+    "extract audio",
+    "convert video to audio"
+   ]
+  },
+  "mp4-to-mp3": {
+   "primary": "mp4 to mp3",
+   "also": []
+  },
+  "m4a-to-mp3": {
+   "primary": "m4a to mp3",
+   "also": []
+  },
+  "wav-to-mp3": {
+   "primary": "wav to mp3",
+   "also": []
+  },
+  "mp3-to-wav": {
+   "primary": "mp3 to wav",
+   "also": []
+  },
+  "mov-to-mp3": {
+   "primary": "mov to mp3",
+   "also": []
+  },
+  "flac-to-mp3": {
+   "primary": "flac to mp3",
+   "also": []
+  },
+  "ogg-to-mp3": {
+   "primary": "ogg to mp3",
+   "also": []
+  },
+  "opus-to-mp3": {
+   "primary": "opus to mp3",
+   "also": []
+  },
+  "webm-to-mp3": {
+   "primary": "webm to mp3",
+   "also": []
+  },
+  "aac-to-mp3": {
+   "primary": "aac to mp3",
+   "also": []
+  },
+  "wma-to-mp3": {
+   "primary": "wma to mp3",
+   "also": []
+  },
+  "aiff-to-mp3": {
+   "primary": "aiff to mp3",
+   "also": []
+  },
+  "mp3-to-m4a": {
+   "primary": "mp3 to m4a",
+   "also": []
+  },
+  "mp3-to-m4r": {
+   "primary": "mp3 to m4r",
+   "also": [
+    "iphone ringtone"
+   ]
+  },
+  "whatsapp-audio-to-mp3": {
+   "primary": "whatsapp audio to mp3",
+   "also": [
+    "voice note"
+   ]
+  },
+  "guides/voice-memo-to-mp3": {
+   "primary": "voice memo to mp3",
+   "also": []
+  },
+  "ringtone-maker": {
+   "primary": "ringtone maker",
+   "also": [
+    "free ringtone",
+    "iphone",
+    "android"
+   ]
+  },
+  "guides/iphone-ringtone": {
+   "primary": "iphone ringtone",
+   "also": [
+    "make a song your ringtone"
+   ]
+  },
+  "guides/samsung-ringtone": {
+   "primary": "samsung",
+   "also": [
+    "custom ringtone"
+   ]
+  },
+  "guides/ringtone-from-video": {
+   "primary": "ringtone from a video",
+   "also": []
+  },
+  "guides/custom-text-tone": {
+   "primary": "text tone",
+   "also": [
+    "notification sound"
+   ]
+  },
+  "guides/custom-alarm-sound": {
+   "primary": "alarm",
+   "also": [
+    "alarm sound"
+   ]
+  },
+  "slowed-reverb": {
+   "primary": "slowed + reverb",
+   "also": [
+    "slowed and reverb"
+   ]
+  },
+  "nightcore-maker": {
+   "primary": "nightcore",
+   "also": [
+    "sped up"
+   ]
+  },
+  "speed-up-audio": {
+   "primary": "speed up audio",
+   "also": [
+    "change",
+    "speed"
+   ]
+  },
+  "slow-down-audio": {
+   "primary": "slow down audio",
+   "also": []
+  },
+  "8d-audio": {
+   "primary": "8d audio",
+   "also": [
+    "8d audio converter"
+   ]
+  },
+  "bass-booster": {
+   "primary": "bass booster",
+   "also": []
+  },
+  "pitch-changer": {
+   "primary": "pitch changer",
+   "also": [
+    "change the key",
+    "pitch"
+   ]
+  },
+  "reverse-audio": {
+   "primary": "reverse audio",
+   "also": []
+  },
+  "fade-in-fade-out": {
+   "primary": "fade in",
+   "also": [
+    "fade out"
+   ]
+  },
+  "noise-remover": {
+   "primary": "noise remover",
+   "also": [
+    "background noise",
+    "clean up"
+   ]
+  },
+  "vocal-remover": {
+   "primary": "vocal remover",
+   "also": [
+    "karaoke",
+    "instrumental",
+    "remove vocals"
+   ]
+  },
+  "voice-changer": {
+   "primary": "voice changer",
+   "also": [
+    "robot",
+    "deep voice",
+    "chipmunk"
+   ]
+  },
+  "voice-recorder": {
+   "primary": "voice recorder",
+   "also": []
+  },
+  "remove-silence": {
+   "primary": "remove silence",
+   "also": []
+  },
+  "volume-booster": {
+   "primary": "volume booster",
+   "also": [
+    "louder"
+   ]
+  },
+  "normalize-audio": {
+   "primary": "normalize audio",
+   "also": []
+  },
+  "stereo-to-mono": {
+   "primary": "stereo to mono",
+   "also": []
+  },
+  "audio-to-video": {
+   "primary": "mp3 to mp4",
+   "also": [
+    "song",
+    "video",
+    "tiktok",
+    "waveform",
+    "cover image"
+   ]
+  },
+  "compress-mp3": {
+   "primary": "compress mp3",
+   "also": [
+    "file size",
+    "whatsapp"
+   ]
+  },
+  "mp3-tag-editor": {
+   "primary": "mp3 tag editor",
+   "also": [
+    "metadata",
+    "artist",
+    "cover art"
+   ]
+  },
+  "guides/extract-audio-from-video": {
+   "primary": "audio from a video",
+   "also": []
+  },
+  "guides/remove-background-noise": {
+   "primary": "background noise",
+   "also": []
+  },
+  "guides/make-slowed-reverb": {
+   "primary": "slowed + reverb",
+   "also": []
+  },
+  "guides/cut-song-iphone": {
+   "primary": "cut a song on iphone",
+   "also": []
+  },
+  "guides/best-audio-format": {
+   "primary": "audio format",
+   "also": [
+    "wav",
+    "flac",
+    "mp3"
+   ]
+  }
+ }
+}
