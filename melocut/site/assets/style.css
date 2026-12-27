@@ -535,3 +535,6 @@ footer .en-tag { margin-left: 5px; font-size: 9.5px; padding: 0 4px; }
 .recent span { display: contents; }
 .recent .chip { text-decoration: none; }
 .aka { color: var(--muted); }
+
+/* No effects on: the result looks like the original, so its picture is left out and the options move up */
+.tool:not(.has-after) .after-lane { display: none; }

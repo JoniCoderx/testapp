@@ -18,10 +18,9 @@ const RNN_MODEL_URL = 'https://cdn.jsdelivr.net/gh/GregorR/rnnoise-models@master
 const RNN_MODEL_FILE = 'voice.rnnn';
 let rnnModel = null;
 async function ensureModel(ff) {
-  rnnModel ||= fetch(RNN_MODEL_URL).then((r) => {
-    if (!r.ok) throw new Error(T('Could not load the AI noise model. Check your connection.'));
-    return r.arrayBuffer();
-  }).catch((e) => { rnnModel = null; throw e; });
+  const get = () => fetch(RNN_MODEL_URL).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); });
+  rnnModel ||= get().catch(() => new Promise((r) => setTimeout(r, 1000)).then(get))
+    .catch(() => { rnnModel = null; throw new Error(T('Could not load the AI noise model. Check your connection.')); });
   // writeFile transfers (detaches) the buffer to the worker, so always hand over a copy.
   await ff.writeFile(RNN_MODEL_FILE, new Uint8Array((await rnnModel).slice(0)));
 }
@@ -42,9 +41,26 @@ const ALL_FORMATS = ['mp3', 'm4a', 'wav', 'ogg', 'flac'];
 // ---------- ffmpeg engine (loaded once, on demand) ----------
 // Fetch into a blob: URL, reporting progress. Content-Length may be the
 // compressed size, so progress is only an estimate and capped below 100%.
+// Mobile connections drop and stall, so a failed download is tried 3 times before giving up.
 async function toBlobURL(url, type, onProgress) {
-  const resp = await fetch(url);
-  if (!resp.ok) throw new Error(T('Could not load the audio engine ({0}). Check your connection.', resp.status));
+  for (let i = 0; ; i++) {
+    try { return await fetchBlobURL(url, type, onProgress); } catch (e) {
+      if (i === 2) throw Object.assign(new Error(T('The audio engine could not be downloaded. Check your connection and press the button again.')), { name: 'EngineError', cause: e });
+      await new Promise((r) => setTimeout(r, 700 * 3 ** i));
+    }
+  }
+}
+async function fetchBlobURL(url, type, onProgress) {
+  const ctl = new AbortController();
+  let timer; const alive = () => { clearTimeout(timer); timer = setTimeout(() => ctl.abort(), 30000); }; // 30 s without any data = stalled
+  alive();
+  try {
+    const resp = await fetch(url, { signal: ctl.signal });
+    return await readBlobURL(resp, type, onProgress, alive);
+  } finally { clearTimeout(timer); }
+}
+async function readBlobURL(resp, type, onProgress, alive) {
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const total = Number(resp.headers.get('content-length')) || 32e6;
   if (!resp.body || !onProgress) return URL.createObjectURL(new Blob([await resp.arrayBuffer()], { type }));
   const reader = resp.body.getReader();
@@ -53,6 +69,7 @@ async function toBlobURL(url, type, onProgress) {
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
+    alive();
     chunks.push(value);
     received += value.length;
     onProgress(Math.min(0.99, received / total));
@@ -842,7 +859,7 @@ function mountTool(root) {
         <button class="btn ghost sm" type="button" data-new>${T('Choose another file')}</button>
       </div>
       <div class="wave" data-wave><canvas></canvas><div class="busy" data-busy>${T('Reading audio…')}</div></div>
-      <div class="lane"><div class="lane-head"><b>${T('With effects')}</b><small data-afterlabel></small></div><canvas data-after></canvas></div>
+      <div class="lane after-lane"><div class="lane-head"><b>${T('With effects')}</b><small data-afterlabel></small></div><canvas data-after></canvas></div>
       <div class="lane eq-lane" data-eqlane><div class="lane-head"><b>${T('Equalizer')}</b><small data-eqlabel>${T('Press Play or Preview to see it move')}</small></div><canvas data-eq></canvas></div>
       <div class="controls">
         <button class="btn ghost sm" type="button" data-play aria-label="${T('Play the original selection')}" title="${T('Space: play or stop. While playing, I sets the start and O the end.')}">${label('play', T('Play original'))}</button>
@@ -881,9 +898,10 @@ function mountTool(root) {
   const share = mountShare(root);
   const vprev = cfg.video ? mountVideoPreview(root) : null;
   wireInApp(root);
-  const fx = mountFx(root, cfg.fx, () => { st.exact = null; stopPlay(); resetOutput(); drawAfter(); syncFx(); });
+  const fx = mountFx(root, cfg.fx, () => { st.exact = null; stopPlay(); resetOutput(); syncFx(); drawAfter(); });
   // The extra "Play with effects" button only shows when some effect is on.
-  function syncFx() { root.classList.toggle('has-fx', !isDefaultFx(fx.get())); }
+  // The "With effects" picture is shown only when the result differs from the original.
+  function syncFx() { const on = !isDefaultFx(fx.get()); root.classList.toggle('has-fx', on); root.classList.toggle('has-after', on || st.mode === 'remove'); }
   syncFx();
   els.fxPlay.addEventListener('click', () => els.fxPreview.click());
 
@@ -940,7 +958,7 @@ function mountTool(root) {
     stopPlay();
     resetOutput();
     const token = (st.openToken = (st.openToken || 0) + 1); // a newer open wins over a slower older one
-    st.file = file; st.buffer = null; st.peaks = null; st.duration = 0; st.exact = null;
+    st.file = file; st.buffer = null; st.peaks = null; st.duration = 0; st.exact = null; st.retryOpen = false;
     els.drop.style.display = 'none';
     recorder.hide();
     els.editor.style.display = 'block';
@@ -969,11 +987,12 @@ function mountTool(root) {
       buffer = await decode(file);
     } catch (e) {
       // A long video can need more memory than a phone has once its audio is unpacked.
+      if (token === st.openToken) st.retryOpen = e?.name === 'EngineError';
       const oom = /memory|allocat|RangeError/i.test(`${e?.name} ${e?.message}`);
-      if (token === st.openToken) els.busy.textContent = oom
+      if (token === st.openToken) els.busy.textContent = e?.name === 'EngineError' ? e.message : oom
         ? T('Your device ran out of memory opening this file. Try a shorter file, or use a computer for long videos.')
         : T('Could not read this file. Is it an audio or video file?');
-      track('unreadable', { tool: root.dataset.tool, type: extOf(file.name) });
+      track(e?.name === 'EngineError' ? 'engine_failed' : 'unreadable', { tool: root.dataset.tool, type: extOf(file.name) });
       return;
     }
     if (token !== st.openToken) return;
@@ -1297,7 +1316,7 @@ function mountTool(root) {
     st.mode = b.dataset.mode;
     root.querySelectorAll('[data-mode]').forEach((x) => x.classList.toggle('on', x === b));
     st.exact = null;
-    draw(); drawAfter(); resetOutput();
+    syncFx(); draw(); drawAfter(); resetOutput();
   }));
   root.querySelectorAll('.opts select').forEach((el) => el.addEventListener('change', resetOutput));
   if (cfg.tags) root.querySelectorAll('[data-t]').forEach((el) => el.addEventListener(el.type === 'file' ? 'change' : 'input', () => {
@@ -1462,7 +1481,8 @@ function mountTool(root) {
 
   async function convert() {
     if (st.busy) return error(T('Please wait a moment: the preview is still being prepared.'));
-    if (!st.file || !st.buffer) return;
+    if (!st.file) return;
+    if (!st.buffer) return st.retryOpen ? openFile(st.file) : error(els.busy.textContent); // retry a failed engine download; else say it's still reading, or why it can't be read
     error('');
     stopPlay();
     const check = checkJob();
@@ -1522,6 +1542,7 @@ function mountTool(root) {
         outLen = (await runFFmpeg(ff, job.args, job.outLen, (r) => setP(0.3 + r * 0.7, T('Processing… {0}%', Math.round(r * 100))))) ?? job.outLen;
         const out = await ff.readFile(outName);
         await ff.deleteFile(outName).catch(() => {});
+        if (snap.fx.silence && outLen < 0.05) throw new Error(T('This part is completely silent, so nothing was left to save. Turn off Remove silences or select another part.'));
         if (snap.video) await ff.deleteFile('bg.png').catch(() => {});
         return out;
       }, snap);
