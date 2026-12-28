@@ -97,7 +97,7 @@ export default (NAME) => ({
       ],
       content: `
     <h2>Corta justo donde quieres</h2>
-    <p>La onda muestra dónde la música suena fuerte o suave. Arrastra los controles al punto exacto y pulsa Reproducir para escuchar antes de guardar. Para cortes precisos, escribe los tiempos tú mismo, por ejemplo <code>1:23.5</code>.</p>
+    <p>La onda muestra dónde la música suena fuerte o suave. Arrastra los controles al punto exacto y pulsa Reproducir para escuchar antes de guardar. Para cortes precisos, acerca la onda con <strong>+</strong> o pellizcándola, o escribe los tiempos tú mismo, por ejemplo <code>1:23.5</code>.</p>
     <h3>Quitar algo del medio</h3>
     <p>Cambia a <strong>Quitar selección</strong> para eliminar una intro, una pausa larga, un error o un anuncio. Las dos partes que quedan se unen automáticamente.</p>
     <h3>Evita perder más calidad</h3>

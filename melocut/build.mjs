@@ -353,7 +353,7 @@ const PAGES = [
     <p>Download the <strong>MP3</strong>, go to <em>Settings → Sound → Phone ringtone</em> and pick it. On some phones you tap "+" or "Add ringtone" first.</p>
     <p>Step-by-step guides: <a href="/guides/make-ringtone/">how to make a song your ringtone</a>, <a href="/guides/iphone-ringtone/">iPhone without a computer</a>, <a href="/guides/samsung-ringtone/">Samsung Galaxy</a>, <a href="/guides/contact-ringtone/">a ringtone for one contact</a> and <a href="/guides/set-ringtone/">every phone</a>.</p>
     <h3>A few tips</h3>
-    <p>Start just before the chorus, keep it between 20 and 30 seconds, and leave the fades on so it doesn't start or stop suddenly.</p>`,
+    <p>Start just before the chorus, keep it between 20 and 30 seconds, and leave the fades on so it doesn't start or stop suddenly. To hit the first beat exactly, zoom in on the waveform with <strong>+</strong> or a pinch.</p>`,
     faq: [
       ['How long can a ringtone be?', 'Under 30 seconds if you set it from the iPhone Files app, and up to 40 seconds with GarageBand or a computer. MeloCut selects 29 seconds to start with and stops your selection at 40.'],
       ['What is an M4R file?', 'It is the ringtone format iPhones use. Inside it is a normal M4A (AAC) audio file.'],
@@ -375,7 +375,7 @@ const PAGES = [
     ],
     content: `
     <h2>Cut exactly where you want</h2>
-    <p>The waveform shows where the music gets loud or quiet. Drag the handles to the right spot and press Play to listen before you save. For exact cuts, type the times yourself, for example <code>1:23.5</code>.</p>
+    <p>The waveform shows where the music gets loud or quiet. Drag the handles to the right spot and press Play to listen before you save. For an exact cut, zoom in with <strong>+</strong> or pinch the waveform, or type the times yourself, for example <code>1:23.5</code>.</p>
     <h3>Remove something from the middle</h3>
     <p>Switch to <strong>Remove selection</strong> to take out an intro, a long pause, a mistake or an ad. The two parts on either side get joined automatically.</p>
     <h3>Avoid extra quality loss</h3>
@@ -2139,7 +2139,7 @@ const PAGES = [
       <li>Choose <strong>MP3</strong> (plays everywhere) or <strong>M4A</strong>, tap <strong>Cut and save</strong>, then <strong>Download</strong>. The file is saved in <strong>Files → Downloads</strong>.</li>
     </ol>
     <h2>Exact times</h2>
-    <p>For a precise cut, type the times in the <strong>Start</strong> and <strong>End</strong> boxes, for example <code>1:05.5</code>. That's easier than dragging with a finger on a small screen. You can also zoom the page with two fingers to drag the handles more precisely.</p>
+    <p>For a precise cut, type the times in the <strong>Start</strong> and <strong>End</strong> boxes, for example <code>1:05.5</code>. That's easier than dragging with a finger on a small screen. Or pinch the waveform with two fingers (or tap <strong>+</strong>) to zoom in, then drag the handles exactly where you want them.</p>
     <h2>Where your songs are on iPhone</h2>
     <ul>
       <li><strong>Downloaded songs and files</strong> from Safari, Mail or WhatsApp are in the <strong>Files</strong> app, usually in <strong>Downloads</strong> or <strong>On My iPhone</strong>.</li>

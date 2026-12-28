@@ -21,5 +21,8 @@ subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'color=c=blu
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'media/song.mp3', '-c', 'copy', '-id3v2_version', '3', '-metadata', 'title=שיר Ñandú', '-metadata', 'artist=Old', '-metadata', 'album=Keep', 'media/tagged.mp3'], check=True)
 open('media/fake.mp3', 'wb').write(b'this is not audio' * 500); open('media/empty.mp3', 'wb').close()
 save("weird #1 & 100% 'שיר'.mp3", song[:4*sr])
+ck = np.random.default_rng(2).normal(0, 1e-4, 240 * sr)                          # 4 minutes with a click at 75.300 s and 200.000 s
+for at in (75.3, 200.0): ck[int(at*sr):int(at*sr)+40] = 0.8
+save('clicks.wav', ck); save('clicks.mp3', ck, ['-b:a', '192k']); save('clicks.m4a', ck, ['-c:a', 'aac'])
 from PIL import Image; Image.new('RGB', (900, 900), (200, 50, 90)).save('media/cover.png')
 print('media ready:', len(os.listdir('media')), 'files')

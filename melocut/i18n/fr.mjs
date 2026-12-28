@@ -95,7 +95,7 @@ const base = (NAME) => ({
       ],
       content: `
     <h2>Coupe exactement où tu veux</h2>
-    <p>La forme d'onde montre où la musique est forte ou douce. Fais glisser les poignées au bon endroit et appuie sur Lire pour écouter avant d'enregistrer. Pour une coupe précise, tape les temps toi-même, par exemple <code>1:23.5</code>.</p>
+    <p>La forme d'onde montre où la musique est forte ou douce. Fais glisser les poignées au bon endroit et appuie sur Lire pour écouter avant d'enregistrer. Pour une coupe précise, zoome avec <strong>+</strong> ou en pinçant la forme d'onde, ou tape les temps toi-même, par exemple <code>1:23.5</code>.</p>
     <h3>Supprimer un passage au milieu</h3>
     <p>Passe à <strong>Supprimer la sélection</strong> pour retirer une intro, une longue pause, une erreur ou une pub. Les deux parties restantes sont recollées automatiquement.</p>
     <h3>Évite de perdre encore en qualité</h3>

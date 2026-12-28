@@ -95,7 +95,7 @@ const base = (NAME) => ({
       ],
       content: `
     <h2>Schneide genau dort, wo du willst</h2>
-    <p>Die Wellenform zeigt, wo die Musik laut oder leise ist. Zieh die Regler genau an die richtige Stelle und tippe auf Original abspielen, um vor dem Speichern reinzuhören. Für exakte Schnitte gibst du die Zeiten selbst ein, zum Beispiel <code>1:23.5</code>.</p>
+    <p>Die Wellenform zeigt, wo die Musik laut oder leise ist. Zieh die Regler genau an die richtige Stelle und tippe auf Original abspielen, um vor dem Speichern reinzuhören. Für exakte Schnitte vergrößerst du die Wellenform mit <strong>+</strong> oder zwei Fingern oder gibst die Zeiten selbst ein, zum Beispiel <code>1:23.5</code>.</p>
     <h3>Etwas aus der Mitte entfernen</h3>
     <p>Wechsle zu <strong>Auswahl entfernen</strong>, um ein Intro, eine lange Pause, einen Versprecher oder eine Werbung zu löschen. Die beiden übrigen Teile werden automatisch zusammengefügt.</p>
     <h3>Keine weitere Qualität verlieren</h3>
