@@ -10,14 +10,14 @@
   "modified": "2026-12-11"
  },
  "en:ringtone-maker": {
-  "hash": "cc189170c54a",
+  "hash": "f78b75a52f5e",
   "published": "2026-10-25",
-  "modified": "2026-11-06"
+  "modified": "2026-12-28"
  },
  "en:audio-cutter": {
-  "hash": "0883ff044a40",
+  "hash": "340f0e2d159d",
   "published": "2026-10-25",
-  "modified": "2026-12-11"
+  "modified": "2026-12-28"
  },
  "en:audio-converter": {
   "hash": "ed97fa4b8f60",
@@ -250,9 +250,9 @@
   "modified": "2026-11-05"
  },
  "en:guides/cut-song-iphone": {
-  "hash": "b1d866de2227",
+  "hash": "65c8d42a77ff",
   "published": "2026-10-28",
-  "modified": "2026-12-07"
+  "modified": "2026-12-28"
  },
  "en:guides/whatsapp-voice-to-mp3": {
   "hash": "a098a7bdccdb",
@@ -320,9 +320,9 @@
   "modified": "2026-12-09"
  },
  "es:es/cortar-audio": {
-  "hash": "232fed09e025",
+  "hash": "6cea88bf60a1",
   "published": "2026-10-26",
-  "modified": "2026-11-01"
+  "modified": "2026-12-28"
  },
  "es:es/video-a-mp3": {
   "hash": "284d26f4dbe0",
@@ -345,9 +345,9 @@
   "modified": "2026-12-09"
  },
  "pt-br:pt-br/cortar-audio": {
-  "hash": "e76723e55651",
+  "hash": "085ee3f45f9f",
   "published": "2026-10-26",
-  "modified": "2026-10-29"
+  "modified": "2026-12-28"
  },
  "pt-br:pt-br/video-para-mp3": {
   "hash": "55dc5e4dce3e",
@@ -645,9 +645,9 @@
   "modified": "2026-12-09"
  },
  "de:de/audio-schneiden": {
-  "hash": "65d9cbf07554",
+  "hash": "74f7911ecbd8",
   "published": "2026-11-02",
-  "modified": "2026-11-02"
+  "modified": "2026-12-28"
  },
  "de:de/video-zu-mp3": {
   "hash": "738a4772cec0",
@@ -680,9 +680,9 @@
   "modified": "2026-12-09"
  },
  "fr:fr/couper-audio": {
-  "hash": "630f63bef4ee",
+  "hash": "d822d2580b66",
   "published": "2026-11-02",
-  "modified": "2026-11-02"
+  "modified": "2026-12-28"
  },
  "fr:fr/video-en-mp3": {
   "hash": "1d28e27596cc",

@@ -148,6 +148,8 @@ const fmt = (t) => {
   const m = Math.floor(t / 60), s = t - m * 60;
   return `${m}:${s.toFixed(1).padStart(4, '0')}`;
 };
+const fmt2 = (t) => { t = Math.round(Math.max(0, t || 0) * 100) / 100; const m = Math.floor(t / 60); return `${m}:${(t - m * 60).toFixed(2).padStart(5, '0')}`; }; // for the Start and End boxes
+const EDGE = 0.006; // closer to the start or end than this counts as the very start or end
 const parseTime = (str) => {
   const parts = String(str).trim().split(':').map(Number);
   if (parts.some(Number.isNaN)) return NaN;
@@ -859,6 +861,8 @@ function mountTool(root) {
         <button class="btn ghost sm" type="button" data-new>${T('Choose another file')}</button>
       </div>
       <div class="wave" data-wave><canvas></canvas><div class="busy" data-busy>${T('Reading audio…')}</div></div>
+      <div class="zoom" data-zoom><canvas data-map aria-hidden="true"></canvas><small data-zoomtip>${T('Pinch or tap + to zoom in for an exact cut')}</small>
+        <button type="button" data-zout aria-label="${T('Zoom out')}" title="${T('Zoom out')}">${svg('<path d="M5 12h14"/>')}</button><button type="button" data-zin aria-label="${T('Zoom in')}" title="${T('Zoom in')}">${svg('<path d="M12 5v14M5 12h14"/>')}</button></div>
       <div class="lane after-lane"><div class="lane-head"><b>${T('With effects')}</b><small data-afterlabel></small></div><canvas data-after></canvas></div>
       <div class="lane eq-lane" data-eqlane><div class="lane-head"><b>${T('Equalizer')}</b><small data-eqlabel>${T('Press Play or Preview to see it move')}</small></div><canvas data-eq></canvas></div>
       <div class="controls">
@@ -891,9 +895,9 @@ function mountTool(root) {
     stage: $(root, '[data-stage]'), err: $(root, '[data-err]'), hint: $(root, '[data-hint]'), cancel: $(root, '[data-cancel]'), goNote: $(root, '[data-gonote]'),
     format: $(root, '[data-o=format]'), quality: $(root, '[data-o=quality]'), qWrap: $(root, '[data-q]'),
     fxPreview: $(root, '[data-fxpreview]'), fxStatus: $(root, '[data-fxstatus]'),
-    eqLane: $(root, '[data-eqlane]'), fxPlay: $(root, '[data-fxplay]'), after: $(root, '[data-after]'), afterLabel: $(root, '[data-afterlabel]'), eq: $(root, '[data-eq]'), eqLabel: $(root, '[data-eqlabel]'),
+    eqLane: $(root, '[data-eqlane]'), fxPlay: $(root, '[data-fxplay]'), after: $(root, '[data-after]'), map: $(root, '[data-map]'), zin: $(root, '[data-zin]'), zout: $(root, '[data-zout]'), afterLabel: $(root, '[data-afterlabel]'), eq: $(root, '[data-eq]'), eqLabel: $(root, '[data-eqlabel]'),
   };
-  const st = { file: null, duration: 0, buffer: null, peaks: null, sel: [0, 0], mode: 'keep',
+  const st = { file: null, duration: 0, buffer: null, peaks: null, sel: [0, 0], mode: 'keep', view: [0, 1], focus: null,
     ctx: null, source: null, playStart: 0, playFrom: 0, raf: 0, outURL: null, busy: false };
   const share = mountShare(root);
   const vprev = cfg.video ? mountVideoPreview(root) : null;
@@ -941,9 +945,11 @@ function mountTool(root) {
     if (!st.buffer || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA|BUTTON|SUMMARY|A)$/.test(document.activeElement?.tagName)) return;
     if (e.code === 'Space') { e.preventDefault(); els.play.click(); return; }
     const k = e.key.toLowerCase();
+    if (k === '+' || k === '=' || k === '-') { if (!st.busy) zoomBy(k === '-' ? 2.5 : 0.4); return; }
     if ((k === 'i' || k === 'o') && st.source && st.pos != null && !st.busy) {
       e.preventDefault(); const at = st.pos, [a, b] = st.sel; stopPlay();
       if (k === 'i') setSel(at, b); else setSel(a, at);
+      st.focus = at; if (isZoomed()) showTime(at);
     }
   });
 
@@ -1001,7 +1007,7 @@ function mountTool(root) {
     st.duration = buffer.duration;
     st.mono = isMono(buffer);
     els.meta.textContent = `${fmt(st.duration)} · ${(file.size / 1048576).toFixed(1)} MB`;
-    st.peaks = null;
+    st.peaks = null; buildMip(); st.view = [0, st.duration]; st.focus = null; root.classList.toggle('no-zoom', st.duration < 2 * MIN_VIEW);
     els.busy.style.display = 'none';
     setSel(...(cfg.defaultSel ? cfg.defaultSel(st.duration) : [0, st.duration]));
     const pre = preloadEngine((p) => { if (!st.busy) els.goNote.textContent = T('Getting the audio engine ready (one time, ~30 MB)… {0}%', Math.round(p * 100)); });
@@ -1059,39 +1065,102 @@ function mountTool(root) {
       notice((cfg.limitNote || T('Ringtones can be at most {0} seconds, so the selection was shortened.')).replace('{0}', cfg.maxLen));
     }
     st.sel = [a, b];
-    if (!fromInput) { els.start.value = fmt(a); els.end.value = fmt(b); }
-    const full = a <= 0.05 && b >= d - 0.05;
-    els.len.textContent = full ? T('Whole file · {0}', fmt(d)) : T('Selected {0}', fmt(b - a));
+    if (!fromInput) { els.start.value = fmt2(a); els.end.value = fmt2(b); }
+    const full = a <= EDGE && b >= d - EDGE;
+    els.len.textContent = full ? T('Whole file · {0}', fmt(d)) : T('Selected {0}', fmt2(b - a));
     st.exact = null;
     draw();
     drawAfter();
     resetOutput();
   }
-  [els.start, els.end].forEach((inp) => inp.addEventListener('change', () => {
-    const a = parseTime(els.start.value), b = parseTime(els.end.value);
-    if (Number.isNaN(a) || Number.isNaN(b)) return setSel(...st.sel);
+  // Only the edited box is read back, so the other end keeps its exact position.
+  [els.start, els.end].forEach((inp, k) => inp.addEventListener('change', () => {
+    const t = parseTime(inp.value);
+    if (Number.isNaN(t)) return setSel(...st.sel);
+    st.focus = Math.max(0, Math.min(t, st.duration));
+    // A time past the other end moves the whole selection there, and an End too far away brings the start along (ringtone limit).
+    let [a, b] = st.sel; const len = b - a, lim = cfg.maxLen || Infinity;
+    if (k) { b = st.focus; a = b <= a ? b - len : Math.max(a, b - lim); } else { a = st.focus; if (a >= b) b = a + len; }
+    if (k && lim < Infinity && st.focus - st.sel[0] > lim + EDGE) notice((cfg.limitNote || T('Ringtones can be at most {0} seconds, so the selection was shortened.')).replace('{0}', lim));
     setSel(a, b);
+    if (isZoomed()) showTime(st.focus);
   }));
 
   // ----- waveform -----
-  function computePeaks(width) {
-    const ch = st.buffer.getChannelData(0);
-    const ch2 = st.buffer.numberOfChannels > 1 ? st.buffer.getChannelData(1) : null;
-    const step = Math.max(1, Math.floor(ch.length / width));
-    const peaks = new Float32Array(width);
-    let max = 0.01;
-    for (let i = 0; i < width; i++) {
+  // Loudest sample of every MIP-long block, made once per file: zooming and resizing stay fast on long files.
+  const MIP = 256;
+  function buildMip() {
+    const chs = [0, 1].filter((c) => c < st.buffer.numberOfChannels).map((c) => st.buffer.getChannelData(c)), n = Math.ceil(chs[0].length / MIP);
+    const mip = new Float32Array(n); let max = 0.01;
+    for (let i = 0; i < n; i++) {
       let p = 0;
-      const startIdx = i * step;
-      for (let j = 0; j < step; j += 4) {
-        const v = Math.abs(ch[startIdx + j] || 0) + (ch2 ? Math.abs(ch2[startIdx + j] || 0) : 0);
-        if (v > p) p = v;
-      }
-      peaks[i] = p;
-      if (p > max) max = p;
+      for (let j = i * MIP, e = Math.min(j + MIP, chs[0].length); j < e; j += 4) { const v = Math.abs(chs[0][j]) + (chs[1] ? Math.abs(chs[1][j]) : 0); if (v > p) p = v; }
+      mip[i] = p; if (p > max) max = p;
     }
-    for (let i = 0; i < width; i++) peaks[i] /= max;
-    return peaks;
+    st.mip = mip; st.mipMax = max; st.chs = chs;
+  }
+  // Height (0..1) of `n` bars from time t0, each `dt` seconds long.
+  function computePeaks(n, t0, dt) {
+    const sr = st.buffer.sampleRate, out = new Float32Array(n), coarse = dt * sr >= MIP * 2;
+    for (let i = 0; i < n; i++) {
+      const a = (t0 + i * dt) * sr, b = a + dt * sr; let p = 0;
+      if (coarse) for (let j = Math.max(0, Math.floor(a / MIP)), e = Math.min(st.mip.length, Math.ceil(b / MIP)); j < e; j++) { if (st.mip[j] > p) p = st.mip[j]; }
+      else for (let j = Math.max(0, Math.floor(a)), e = Math.min(st.chs[0].length, Math.ceil(b)); j < e; j++) { const v = Math.abs(st.chs[0][j]) + (st.chs[1] ? Math.abs(st.chs[1][j]) : 0); if (v > p) p = v; }
+      out[i] = p / st.mipMax;
+    }
+    return out;
+  }
+
+  // ----- zoom: st.view is the part of the file (in seconds) that the waveform shows -----
+  const MIN_VIEW = 0.5;
+  const isZoomed = () => st.view[1] - st.view[0] < st.duration - 1e-6;
+  let zoomAnim = 0;
+  function setView(a, len) {
+    len = Math.max(Math.min(MIN_VIEW, st.duration), Math.min(len, st.duration));
+    a = Math.max(0, Math.min(a, st.duration - len));
+    st.view = [a, a + len]; st.peaks = null; draw(st.pos);
+  }
+  // Slide smoothly to a view, unless the visitor asked for less motion.
+  function goView(a, len) {
+    cancelAnimationFrame(zoomAnim); st.follow = null;
+    len = Math.max(Math.min(MIN_VIEW, st.duration), Math.min(len, st.duration)); a = Math.max(0, Math.min(a, st.duration - len));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setView(a, len);
+    const [a0, b0] = st.view, len0 = b0 - a0, t0 = performance.now();
+    const step = (now) => { const k = Math.min(1, Math.max(0, now - t0) / 180), q = 1 - (1 - k) ** 3; setView(a0 + (a - a0) * q, len0 + (len - len0) * q); if (k < 1) zoomAnim = requestAnimationFrame(step); };
+    zoomAnim = requestAnimationFrame(step);
+  }
+  const showTime = (t) => { const len = st.view[1] - st.view[0]; goView(t - len / 2, len); };
+  // Zoom keeps the spot you are working on in the middle: the playhead, else the edge moved last, else the centre.
+  function zoomBy(k) {
+    if (!st.buffer) return;
+    const [a, b] = st.view, len = (b - a) * k, at = st.pos ?? st.focus;
+    goView(at != null && k < 1 ? at - len / 2 : (a + b) / 2 - len / 2, len);
+  }
+  els.zin.addEventListener('click', () => zoomBy(0.4));
+  els.zout.addEventListener('click', () => zoomBy(2.5));
+  // Trackpad pinch (or Ctrl + wheel) zooms at the pointer, a sideways scroll moves along; normal scrolling still scrolls the page.
+  els.wave.addEventListener('wheel', (e) => {
+    if (!st.buffer) return;
+    const r = els.wave.getBoundingClientRect(), [a, b] = st.view, len = b - a, f = (e.clientX - r.left) / r.width;
+    if (e.ctrlKey || e.metaKey) { e.preventDefault(); cancelAnimationFrame(zoomAnim); st.follow = null; const n = Math.max(MIN_VIEW, Math.min(st.duration, len * Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * 0.01))); setView(a + f * (len - n), n); }
+    else { const dx = e.shiftKey ? e.deltaX || e.deltaY : e.deltaX; if (isZoomed() && Math.abs(dx) > (e.shiftKey ? 0 : Math.abs(e.deltaY))) { e.preventDefault(); cancelAnimationFrame(zoomAnim); st.follow = null; setView(a + (dx / r.width) * len, len); } }
+  }, { passive: false });
+  // The small overview: tap or drag it to move the zoomed part.
+  const mapMove = (e) => { const r = els.map.getBoundingClientRect(), len = st.view[1] - st.view[0]; cancelAnimationFrame(zoomAnim); st.follow = null; setView(((e.clientX - r.left) / r.width) * st.duration - len / 2, len); };
+  els.map.addEventListener('pointerdown', (e) => { if (!isZoomed()) return; els.map.setPointerCapture(e.pointerId); st.focus = null; mapMove(e); });
+  els.map.addEventListener('pointermove', (e) => { if (els.map.hasPointerCapture(e.pointerId)) mapMove(e); });
+  function drawMap(brand, line) {
+    const zoomed = isZoomed(), len = st.view[1] - st.view[0];
+    root.classList.toggle('zoomed', zoomed);
+    els.zout.disabled = !zoomed; els.zin.disabled = len <= MIN_VIEW + 1e-6;
+    if (!zoomed) return;
+    const { g, w, h } = fitCanvas(els.map), n = Math.floor(w / 3), X = (t) => (t / st.duration) * w;
+    if (st.mapPeaks?.length !== n || st.mapOf !== st.buffer) { st.mapPeaks = computePeaks(n, 0, st.duration / n); st.mapOf = st.buffer; }
+    const [a, b] = st.sel;
+    st.mapPeaks.forEach((v, i) => { const t = (i / n) * st.duration, bh = Math.max(2, v * (h - 8)); g.fillStyle = t >= a && t <= b ? brand : line; g.fillRect(i * 3, (h - bh) / 2, 2, bh); });
+    const x0 = X(st.view[0]), x1 = Math.max(x0 + 8, X(st.view[1]));
+    g.fillStyle = 'rgba(109,74,255,.18)'; g.fillRect(x0, 0, x1 - x0, h);
+    g.strokeStyle = brand; g.lineWidth = 2; g.strokeRect(Math.min(x0 + 1, w - 9), 1, Math.max(6, x1 - x0 - 2), h - 2);
   }
 
   function draw(playhead) {
@@ -1099,30 +1168,43 @@ function mountTool(root) {
     const dpr = window.devicePixelRatio || 1;
     const w = els.canvas.clientWidth, h = els.canvas.clientHeight;
     if (els.canvas.width !== Math.round(w * dpr)) { els.canvas.width = Math.round(w * dpr); els.canvas.height = Math.round(h * dpr); st.peaks = null; }
-    const bars = Math.floor(w / 3);
-    if (!st.peaks || st.peaks.length !== bars) st.peaks = computePeaks(bars);
+    // Bars sit on a fixed time grid, so they slide instead of flickering while the view moves.
+    const [v0, v1] = st.view, sec = (v1 - v0) / w, first = Math.floor(v0 / (sec * 3)), bars = Math.ceil(w / 3) + 1;
+    if (!st.peaks || st.peaks.length !== bars) st.peaks = computePeaks(bars, first * sec * 3, sec * 3);
     const g = els.canvas.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     const css = getComputedStyle(document.documentElement);
     const brand = css.getPropertyValue('--brand').trim(), brand2 = css.getPropertyValue('--brand-2').trim();
     const muted = css.getPropertyValue('--line').trim();
-    const [a, b] = st.sel, d = st.duration;
-    const xa = (a / d) * w, xb = (b / d) * w;
+    const [a, b] = st.sel, X = (t) => (t - v0) / sec;
+    const xa = X(a), xb = X(b);
     const removing = cfg.modes && st.mode === 'remove';
     g.fillStyle = removing ? 'rgba(255,79,139,.10)' : 'rgba(109,74,255,.10)';
     g.fillRect(xa, 0, xb - xa, h);
     const grad = g.createLinearGradient(0, 0, w, 0);
     grad.addColorStop(0, brand); grad.addColorStop(1, brand2);
     for (let i = 0; i < bars; i++) {
-      const x = i * 3, bh = Math.max(2, st.peaks[i] * (h - 16));
-      const inside = x >= xa && x <= xb;
+      const x = X((first + i) * sec * 3), bh = Math.max(2, st.peaks[i] * (h - 16));
+      const inside = x >= xa - 1 && x <= xb;
       g.fillStyle = (removing ? !inside : inside) ? grad : muted;
       g.fillRect(x, (h - bh) / 2, 2, bh);
     }
+    if (isZoomed()) { // time marks, so it is clear which part is on screen
+      const gap = [0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find((t) => t / sec >= 64) || 1200;
+      g.font = '600 10.5px Inter, system-ui, sans-serif'; g.textBaseline = 'bottom';
+      const ink = css.getPropertyValue('--muted').trim(), paper = css.getPropertyValue('--bg').trim();
+      for (let k = Math.ceil(v0 / gap); k * gap <= v1; k++) {
+        const x = X(k * gap), m = Math.floor((k * gap + 1e-6) / 60), t = `${m}:${(gap < 1 ? (k * gap - m * 60).toFixed(1) : String(Math.round(k * gap - m * 60))).padStart(gap < 1 ? 4 : 2, '0')}`, tw = g.measureText(t).width;
+        if (x + tw + 6 > w) continue;
+        g.fillStyle = paper; g.globalAlpha = 0.85; g.fillRect(x, h - 15, tw + 7, 15); g.globalAlpha = 1;
+        g.fillStyle = ink; g.fillRect(x, h - 15, 1, 15); g.fillText(t, x + 4, h - 1.5);
+      }
+    }
     g.fillStyle = brand;
     [xa, xb].forEach((x) => { g.fillRect(x - 1.5, 0, 3, h); if (g.roundRect) { g.beginPath(); g.roundRect(x - 7, h / 2 - 14, 14, 28, 5); g.fill(); } else g.fillRect(x - 7, h / 2 - 14, 14, 28); });
-    if (playhead != null) { g.fillStyle = brand2; g.fillRect((playhead / d) * w - 1, 0, 2, h); }
+    if (playhead != null) { g.fillStyle = brand2; g.fillRect(X(playhead) - 1, 0, 2, h); }
+    drawMap(brand, muted);
   }
   new ResizeObserver(() => { draw(); drawAfter(); drawEq(); }).observe(els.wave);
 
@@ -1251,33 +1333,65 @@ function mountTool(root) {
     }
   }
 
-  let drag = null;
+  // One finger selects, two fingers zoom and move. A handle dragged to the side scrolls the zoomed view along.
+  let drag = null, pinch = null, edgeScroll = 0;
+  const fingers = new Map();
+  const timeAt = (clientX) => { const r = els.wave.getBoundingClientRect(); return st.view[0] + ((clientX - r.left) / r.width) * (st.view[1] - st.view[0]); };
+  function moveDrag() {
+    const t = Math.max(0, Math.min(st.duration, timeAt(drag.x) + (drag.grab || 0)));
+    if (drag.edge != null) {
+      if (drag.edge === 0) setSel(Math.min(t, st.sel[1] - 0.1), st.sel[1]); else setSel(st.sel[0], Math.max(t, st.sel[0] + 0.1)); // handles stop at each other
+      st.focus = st.sel[drag.edge];
+    } else if (drag.on || Math.abs(drag.x - drag.x0) > 4) { drag.on = true; setSel(Math.min(drag.anchor, t), Math.max(drag.anchor, t)); st.focus = t; }
+  }
+  function autoScroll() {
+    edgeScroll = 0;
+    if (!drag || !isZoomed() || (drag.edge == null && !drag.on)) return;
+    const r = els.wave.getBoundingClientRect(), x = drag.x - r.left, by = x < 12 ? x - 12 : x > r.width - 12 ? x - r.width + 12 : 0;
+    if (!by || Math.abs(drag.x - drag.x0) < 5) return;
+    const len = st.view[1] - st.view[0];
+    setView(st.view[0] + Math.max(-1, Math.min(1, by / 30)) * len * 0.02, len); moveDrag();
+    edgeScroll = requestAnimationFrame(autoScroll);
+  }
   els.wave.addEventListener('pointerdown', (e) => {
     if (!st.buffer) return;
-    const r = els.wave.getBoundingClientRect();
-    const t = ((e.clientX - r.left) / r.width) * st.duration;
-    const px = (sec) => (sec / st.duration) * r.width;
-    const x = e.clientX - r.left;
-    if (Math.abs(x - px(st.sel[0])) < 14) drag = { edge: 0 };
-    else if (Math.abs(x - px(st.sel[1])) < 14) drag = { edge: 1 };
-    else drag = { anchor: t };
+    fingers.set(e.pointerId, e.clientX);
     els.wave.setPointerCapture(e.pointerId);
-    stopPlay();
+    st.follow = null; stopPlay(); cancelAnimationFrame(zoomAnim);
+    if (fingers.size === 2) { // the first finger may have moved the selection already: put it back
+      if (drag) { setSel(...drag.sel0); st.focus = drag.focus0; drag = null; }
+      const [p, q] = [...fingers.values()], r = els.wave.getBoundingClientRect();
+      pinch = { dist: Math.max(20, Math.abs(p - q)), len: st.view[1] - st.view[0], at: timeAt((p + q) / 2), r }; return;
+    }
+    if (fingers.size > 2) return;
+    const r = els.wave.getBoundingClientRect(), x = e.clientX - r.left, px = (t) => ((t - st.view[0]) / (st.view[1] - st.view[0])) * r.width;
+    const off = st.sel.map((t) => Math.abs(x - px(t))), k = off[0] < off[1] || (off[0] === off[1] && x < px(st.sel[0])) ? 0 : 1;
+    drag = { x: e.clientX, x0: e.clientX, sel0: [...st.sel], focus0: st.focus };
+    // Keep the finger's distance from the handle, so grabbing it does not move it.
+    if (off[k] < (e.pointerType === 'touch' ? 22 : 14)) Object.assign(drag, { edge: k, grab: st.sel[k] - timeAt(e.clientX) });
+    else drag.anchor = timeAt(e.clientX);
   });
   els.wave.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const r = els.wave.getBoundingClientRect();
-    const t = Math.max(0, Math.min(st.duration, ((e.clientX - r.left) / r.width) * st.duration));
-    if (drag.edge === 0) setSel(t, st.sel[1]);
-    else if (drag.edge === 1) setSel(st.sel[0], t);
-    else if (Math.abs(t - drag.anchor) > st.duration / 400) setSel(Math.min(drag.anchor, t), Math.max(drag.anchor, t));
+    if (!fingers.has(e.pointerId)) return;
+    fingers.set(e.pointerId, e.clientX);
+    if (pinch) {
+      if (fingers.size < 2) return;
+      const [p, q] = [...fingers.values()], len = Math.max(MIN_VIEW, Math.min(st.duration, pinch.len * pinch.dist / Math.max(20, Math.abs(p - q))));
+      return setView(pinch.at - (((p + q) / 2 - pinch.r.left) / pinch.r.width) * len, len);
+    }
+    if (!drag || e.clientX === drag.x) return;
+    drag.x = e.clientX; moveDrag();
+    if (!edgeScroll) edgeScroll = requestAnimationFrame(autoScroll);
   });
-  els.wave.addEventListener('pointerup', () => (drag = null));
+  const lift = (e) => { fingers.delete(e.pointerId); drag = null; if (!fingers.size) pinch = null; };
+  els.wave.addEventListener('pointerup', lift);
+  els.wave.addEventListener('pointercancel', lift);
 
   // ----- playback (original audio, instant) -----
   function stopPlay() {
     if (st.source) { try { st.source.stop(); } catch {} st.source = null; }
     st.pos = null;
+    if (st.follow) { st.view = st.follow; st.follow = null; st.peaks = null; } // back to where you were working
     cancelAnimationFrame(st.raf);
     els.play.innerHTML = label('play', T('Play original'));
     els.fxPreview.innerHTML = label('phones', T('Preview with effects'));
@@ -1285,6 +1399,13 @@ function mountTool(root) {
     els.eqLabel.textContent = T('Press Play or Preview to see it move');
     draw();
     drawEq();
+  }
+  // While zoomed in, turn the page when the playhead leaves it; stopping returns to the old view.
+  function keepInView(t) {
+    const [v0, v1] = st.view;
+    if (!isZoomed() || (t >= v0 && t <= v1)) return;
+    const len = v1 - v0, a = Math.max(0, Math.min(t - len * 0.05, st.duration - len)); st.follow ||= [v0, v1];
+    st.view = [a, a + len]; st.peaks = null;
   }
   function playBuffer(buffer, offset, duration, onTick, label) {
     const src = st.ctx.createBufferSource();
@@ -1305,7 +1426,7 @@ function mountTool(root) {
     if (!st.buffer) return;
     await st.ctx.resume();
     const [a, b] = st.sel;
-    st.pos = a; playBuffer(st.buffer, a, b - a, (t) => { st.pos = Math.min(a + t, b); draw(st.pos); }, T('Original sound'));
+    st.pos = a; playBuffer(st.buffer, a, b - a, (t) => { st.pos = Math.min(a + t, b); keepInView(st.pos); draw(st.pos); }, T('Original sound'));
     els.play.innerHTML = label('stop', T('Stop'));
   });
 
@@ -1344,7 +1465,7 @@ function mountTool(root) {
   function buildArgs(inName, outName, fmtKey, previewSeconds, snap = snapshot()) {
     const [a, b] = snap.sel, d = st.duration;
     const removing = cfg.modes && snap.mode === 'remove';
-    const full = a <= 0.05 && b >= d - 0.05;
+    const full = a <= EDGE && b >= d - EDGE;
     const pre = [];
     let complex = null;
     let len;
@@ -1394,7 +1515,7 @@ function mountTool(root) {
   }
 
   // While a job runs, its settings can't be changed (and Cancel is offered).
-  const lockables = () => root.querySelectorAll('.wave, .controls .time, .opts, .presets, .fx-grid, .fx-toggles, [data-new]');
+  const lockables = () => root.querySelectorAll('.wave, .zoom, .controls .time, .opts, .presets, .fx-grid, .fx-toggles, [data-new]');
   function setBusy(on) {
     st.busy = on;
     root.classList.toggle('locked', on);
@@ -1513,7 +1634,7 @@ function mountTool(root) {
           return { zip: makeZip(files), count: files.length };
         }
         if (cfg.tags) { // write ID3 tags (and a cover) without re-encoding when the file is already an untouched MP3
-          const whole = snap.sel[0] <= 0.05 && snap.sel[1] >= st.duration - 0.05;
+          const whole = snap.sel[0] <= EDGE && snap.sel[1] >= st.duration - EDGE;
           const copy = extOf(st.file.name) === 'mp3' && whole && isDefaultFx(snap.fx);
           let src = inName;
           if (!copy) {
